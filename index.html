@@ -1297,22 +1297,25 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Seleccione el estado actual <span class="required">*</span></label>
-                                <select id="estado-causa-select" data-guia="Seleccione el estado procesal actual. Si elige 'Archivo Provisional', deberá indicar la fecha límite para reapertura." onchange="toggleFechaArchivoProvisional()">
-                                    <option value="activa">IMPUTACIÓN (INICIO DE LA ETAPA PREPARATORIA)</option>
-                                    <option value="criterio-oportunidad">Criterio de Oportunidad (Art. 18 CPP)</option>
-                                    <option value="archivo-provisional">Archivo Provisional (Art. 334 CPP)</option>
-                                    <option value="archivo-definitivo">Archivo Definitivo (Art. 335 CPP)</option>
-                                    <option value="sobreseimiento">Sobreseimiento (Art. 336 CPP)</option>
-                                    <option value="elevacion-juicio">Elevación a Juicio Oral (Art. 348 CPP)</option>
-                                    <option value="sentencia-condenatoria">Sentencia Condenatoria</option>
-                                    <option value="sentencia-absolutoria">Sentencia Absolutoria</option>
-                                    <option value="suspension-condicional">Suspensión Condicional del Proceso (Art. 18 bis)</option>
-                                    <option value="acuerdo-reparatorio">Acuerdo Reparatorio (Art. 19 CPP)</option>
-                                    <option value="conciliacion">Conciliación (Art. 19 bis)</option>
-                                    <option value="remision-justicia-menores">Remisión a la justicia de menores</option>
-                                    <option value="inhibitoria">Inhibitoria</option>
-                                    <option value="otro">Otro</option>
-                                </select>
+                                <select id="estado-causa-select" data-guia="Seleccione el estado procesal actual." onchange="toggleFechaArchivoProvisional()">
+    <option value="activa">IMPUTACIÓN (INICIO DE LA ETAPA PREPARATORIA - Art. 302 CPP)</option>
+    <option value="desestimacion">Desestimación (Art. 305 CPP)</option>
+    <option value="archivo-fiscal">Archivo Fiscal (Art. 313 CPP)</option>
+    <option value="criterio-oportunidad">Criterio de Oportunidad (Art. 19 CPP)</option>
+    <option value="suspension-condicional">Suspensión Condicional del Procedimiento (Art. 21 CPP)</option>
+    <option value="acuerdo-reparatorio">Reparación Integral del Daño (Art. 25 inc. 10 CPP)</option>
+    <option value="conciliacion">Conciliación (Art. 311 CPP)</option>
+    <option value="procedimiento-abreviado">Procedimiento Abreviado (Art. 420 CPP)</option>
+    <option value="sobreseimiento-provisional">Sobreseimiento Provisional (Art. 362 CPP)</option>
+    <option value="sobreseimiento-definitivo">Sobreseimiento Definitivo (Art. 359 CPP)</option>
+    <option value="elevacion-juicio">Elevación a Juicio Oral (Art. 363 CPP)</option>
+    <option value="sentencia-condenatoria">Sentencia Condenatoria (Art. 399 CPP)</option>
+    <option value="sentencia-absolutoria">Sentencia Absolutoria (Art. 398 CPP)</option>
+    <option value="extincion-accion">Extinción de la Acción Penal (Art. 25 CPP)</option>
+    <option value="prescripcion">Extinción por Prescripción (Art. 25 inc. 3 CPP)</option>
+    <option value="remision-justicia-menores">Remisión a la Justicia Penal Adolescente (Art. 427 CPP)</option>
+    <option value="inhibitoria">Inhibitoria / Incompetencia (Art. 332 CPP)</option>
+</select>
                             </div>
                             <div class="form-group"><label>Observaciones del estado</label><textarea id="observaciones-estado" rows="2" placeholder="Detalles adicionales sobre el estado..." data-guia="Detalles sobre el estado procesal actual."></textarea></div>
                         </div>
@@ -1881,11 +1884,12 @@
     })();
 
     const ESTADOS_ACTO_CONCLUSIVO = [
-        'criterio-oportunidad', 'archivo-definitivo', 'sobreseimiento',
-        'elevacion-juicio', 'sentencia-condenatoria', 'sentencia-absolutoria',
-        'suspension-condicional', 'acuerdo-reparatorio', 'conciliacion',
-        'remision-justicia-menores', 'inhibitoria', 'otro'
-    ];
+    'desestimacion', 'archivo-fiscal', 'criterio-oportunidad',
+    'suspension-condicional', 'acuerdo-reparatorio', 'conciliacion',
+    'procedimiento-abreviado', 'sobreseimiento-provisional', 'sobreseimiento-definitivo',
+    'elevacion-juicio', 'sentencia-condenatoria', 'sentencia-absolutoria',
+    'extincion-accion', 'prescripcion', 'remision-justicia-menores', 'inhibitoria'
+];
 
     // ================================================================
     // 2. CONFIGURACIÓN DE HECHOS PUNIBLES
@@ -2002,10 +2006,7 @@
             diasSuspendidos: 0
         };
 
-        if (estado === 'archivo-provisional' && causa.fechaLimiteArchivo) {
-            fechaStr = causa.fechaLimiteArchivo;
-            tipo = 'archivo_provisional';
-        } else if (esActoConclusivoPresentado(estado)) {
+                if (esActoConclusivoPresentado(estado)) {
             return { dias: null, estado: 'acto_conclusivo', tipo: 'acto_conclusivo', mensaje: 'Acto conclusivo presentado', ...rebeldiaExtra };
         } else if (causa.fechaActoConclusivo) {
             fechaStr = causa.fechaActoConclusivo;
@@ -2052,16 +2053,14 @@
             fechaOriginal: fechaStr
         };
     }
-    function toggleFechaArchivoProvisional() {
-        const estado = document.getElementById('estado-causa-select').value;
+        function toggleFechaArchivoProvisional() {
         const campo = document.getElementById('campo-fecha-archivo');
-        if (estado === 'archivo-provisional') {
-            campo.style.display = 'block';
-        } else {
-            campo.style.display = 'none';
-            document.getElementById('fecha-limite-archivo').value = '';
-            document.getElementById('dias-restantes-archivo').textContent = '--';
-        }
+        if (campo) campo.style.display = 'none';
+        const input = document.getElementById('fecha-limite-archivo');
+        if (input) input.value = '';
+        const dias = document.getElementById('dias-restantes-archivo');
+        if (dias) dias.textContent = '--';
+    }
     }
     function toggleRebeldia() {
         const activa = document.getElementById('rebeldia-activa').checked;
@@ -4344,27 +4343,47 @@
         `;
     }
 
-    function getEstadoLabel(valor) {
+        function getEstadoLabel(valor) {
         const map = {
-            'activa': 'Imputación', 'criterio-oportunidad': 'Criterio de Oportunidad',
-            'archivo-provisional': 'Archivo Provisional', 'archivo-definitivo': 'Archivo Definitivo',
-            'sobreseimiento': 'Sobreseimiento', 'elevacion-juicio': 'Elevación a Juicio',
-            'sentencia-condenatoria': 'Sentencia Condenatoria', 'sentencia-absolutoria': 'Sentencia Absolutoria',
-            'suspension-condicional': 'Suspensión Condicional', 'acuerdo-reparatorio': 'Acuerdo Reparatorio',
-            'conciliacion': 'Conciliación', 'remision-justicia-menores': 'Remisión a Menores',
-            'inhibitoria': 'Inhibitoria', 'otro': 'Otro'
+            'activa': 'Imputación',
+            'desestimacion': 'Desestimación',
+            'archivo-fiscal': 'Archivo Fiscal',
+            'criterio-oportunidad': 'Criterio de Oportunidad',
+            'suspension-condicional': 'Suspensión Condicional',
+            'acuerdo-reparatorio': 'Reparación Integral',
+            'conciliacion': 'Conciliación',
+            'procedimiento-abreviado': 'Procedimiento Abreviado',
+            'sobreseimiento-provisional': 'Sobreseimiento Provisional',
+            'sobreseimiento-definitivo': 'Sobreseimiento Definitivo',
+            'elevacion-juicio': 'Elevación a Juicio',
+            'sentencia-condenatoria': 'Sentencia Condenatoria',
+            'sentencia-absolutoria': 'Sentencia Absolutoria',
+            'extincion-accion': 'Extinción de la Acción',
+            'prescripcion': 'Prescripción',
+            'remision-justicia-menores': 'Remisión a Menores',
+            'inhibitoria': 'Inhibitoria'
         };
         return map[valor] || valor;
     }
-    function getEstadoClass(valor) {
+        function getEstadoClass(valor) {
         const map = {
-            'activa': 'activa', 'criterio-oportunidad': 'criterio',
-            'archivo-provisional': 'archivo-provisional', 'archivo-definitivo': 'archivo-definitivo',
-            'sobreseimiento': 'sobreseimiento', 'elevacion-juicio': 'elevacion',
-            'sentencia-condenatoria': 'condenatoria', 'sentencia-absolutoria': 'absolutoria',
-            'suspension-condicional': 'suspension', 'acuerdo-reparatorio': 'acuerdo',
-            'conciliacion': 'conciliacion', 'remision-justicia-menores': 'remision',
-            'inhibitoria': 'inhibitoria', 'otro': 'otro'
+            'activa': 'activa',
+            'desestimacion': 'archivo-definitivo',
+            'archivo-fiscal': 'archivo-provisional',
+            'criterio-oportunidad': 'criterio',
+            'suspension-condicional': 'suspension',
+            'acuerdo-reparatorio': 'acuerdo',
+            'conciliacion': 'conciliacion',
+            'procedimiento-abreviado': 'elevacion',
+            'sobreseimiento-provisional': 'sobreseimiento',
+            'sobreseimiento-definitivo': 'sobreseimiento',
+            'elevacion-juicio': 'elevacion',
+            'sentencia-condenatoria': 'condenatoria',
+            'sentencia-absolutoria': 'absolutoria',
+            'extincion-accion': 'sobreseimiento',
+            'prescripcion': 'sobreseimiento',
+            'remision-justicia-menores': 'remision',
+            'inhibitoria': 'inhibitoria'
         };
         return map[valor] || 'otro';
     }
