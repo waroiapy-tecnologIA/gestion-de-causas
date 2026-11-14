@@ -1298,7 +1298,7 @@
                             <div class="form-group">
                                 <label>Seleccione el estado actual <span class="required">*</span></label>
                                 <select id="estado-causa-select" data-guia="Seleccione el estado procesal actual. Si elige 'Archivo Provisional', deberá indicar la fecha límite para reapertura." onchange="toggleFechaArchivoProvisional()">
-                                    <option value="activa">Activa (investigación en curso)</option>
+                                    <option value="activa">IMPUTACIÓN (INICIO DE LA ETAPA PREPARATORIA)</option>
                                     <option value="criterio-oportunidad">Criterio de Oportunidad (Art. 18 CPP)</option>
                                     <option value="archivo-provisional">Archivo Provisional (Art. 334 CPP)</option>
                                     <option value="archivo-definitivo">Archivo Definitivo (Art. 335 CPP)</option>
@@ -4346,7 +4346,7 @@
 
     function getEstadoLabel(valor) {
         const map = {
-            'activa': 'Activa', 'criterio-oportunidad': 'Criterio de Oportunidad',
+            'activa': 'Imputación', 'criterio-oportunidad': 'Criterio de Oportunidad',
             'archivo-provisional': 'Archivo Provisional', 'archivo-definitivo': 'Archivo Definitivo',
             'sobreseimiento': 'Sobreseimiento', 'elevacion-juicio': 'Elevación a Juicio',
             'sentencia-condenatoria': 'Sentencia Condenatoria', 'sentencia-absolutoria': 'Sentencia Absolutoria',
@@ -4547,7 +4547,7 @@
         const estado = causa.estadoCausa || 'activa';
         const esActiva = (estado === 'activa');
         const esActoConc = esActoConclusivoPresentado(estado);
-        const estadoPreclusion = esActiva ? 'Activa (en investigación)' : (esActoConc ? 'Precluida - Acto conclusivo presentado' : 'Precluida (investigación finalizada)');
+                const estadoPreclusion = esActiva ? 'Imputación (inicio de la etapa preparatoria)' : (esActoConc ? 'Precluida - Acto conclusivo presentado' : 'Precluida (investigación finalizada)');
         const estadoLabel = getEstadoLabel(estado);
 
         let html = `
