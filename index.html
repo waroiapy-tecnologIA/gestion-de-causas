@@ -4410,7 +4410,80 @@ function irAProrroga(id, tipo) {
         }
         grid.innerHTML = html;
     }
+function _mesesEntre(desde, hasta) {
+    if (!desde || !hasta) return 0;
+    const d1 = new Date(desde + 'T00:00:00');
+    const d2 = new Date(hasta + 'T00:00:00');
+    if (isNaN(d1) || isNaN(d2) || d2 <= d1) return 0;
+    let m = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+    if (d2.getDate() < d1.getDate()) m--;
+    return Math.max(0, m);
+}
 
+function _diasHasta(fecha) {
+    if (!fecha) return null;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const v = new Date(fecha + 'T00:00:00');
+    if (isNaN(v)) return null;
+    return Math.ceil((v - hoy) / 86400000);
+}
+
+function _fechaEfectiva(c) {
+    const ord = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' ? c.prorrogaOrdinaria.nuevaFecha : null;
+    const ext = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' ? c.prorrogaExtraordinaria.nuevaFecha : null;
+    return ext || ord || c['fecha-vencimiento-input'] || c.fechaVencimiento || null;
+}
+
+function _fmtFecha(f) {
+    if (!f) return '';
+    const d = new Date(f + 'T00:00:00');
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('es-PY', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+
+function _plazoDesglosado(c) {
+    const vencBase = c['fecha-vencimiento-input'] || c.fechaVencimiento;
+    const ord = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' ? c.prorrogaOrdinaria.nuevaFecha : null;
+    const ext = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' ? c.prorrogaExtraordinaria.nuevaFecha : null;
+
+    const base = _mesesEntre(c['fecha-imputacion'] || c.fechaImputacion, vencBase);
+    const mOrd = ord ? _mesesEntre(vencBase, ord) : 0;
+    const mExt = ext ? _mesesEntre(ord || vencBase, ext) : 0;
+
+    const partes = [base];
+    if (mOrd > 0) partes.push(mOrd);
+    if (mExt > 0) partes.push(mExt);
+
+    const total = partes.reduce((a, b) => a + b, 0);
+    let txt = partes.join(' + ') + ' mes' + (total === 1 ? '' : 'es');
+
+    if (mOrd > 0 && (base + mOrd) === 6 && mExt === 0) {
+        txt += ' (ordinaria completa)';
+    }
+    return txt;
+}
+
+function irAProrroga(id, tipo) {
+    cargarCausaParaEditar(id);
+    setTimeout(() => {
+        const tabBtn = document.querySelector('[onclick*="tab2"]') ||
+                       Array.from(document.querySelectorAll('.tab-btn'))
+                           .find(b => b.textContent.toLowerCase().includes('juzgado'));
+        if (tabBtn) tabBtn.click();
+        setTimeout(() => {
+            const inputId = tipo === 'ordinaria'
+                ? 'fecha-prorroga-ordinaria'
+                : 'fecha-prorroga-extraordinaria';
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                input.focus();
+                input.style.boxShadow = '0 0 0 3px rgba(212,168,67,0.6)';
+                setTimeout(() => input.style.boxShadow = '', 2200);
+            }
+        }, 200);
+    }, 200);
+}
     function generarCardCausa(c) {
         const badge = c.hechos && c.hechos.some(h => esArticulo(h.hecho, '225')) ? 'badge-alimentos' : 'badge-activa';
         const badgeText = c.hechos && c.hechos.some(h => esArticulo(h.hecho, '225')) ? 'Alimentos' : 'Activa';
