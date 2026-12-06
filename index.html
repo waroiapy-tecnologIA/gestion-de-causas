@@ -4487,6 +4487,7 @@ function irAProrroga(id, tipo) {
     }, 200);
 }
     function generarCardCausa(c) {
+        console.log("DATOS DE LA CAUSA:", c);
         const badge = c.hechos && c.hechos.some(h => esArticulo(h.hecho, '225')) ? 'badge-alimentos' : 'badge-activa';
         const badgeText = c.hechos && c.hechos.some(h => esArticulo(h.hecho, '225')) ? 'Alimentos' : 'Activa';
         const caratula = c.caratula || 'Sin carátula';
@@ -4597,7 +4598,7 @@ else if (diasRest !== null) {
         <i class="fas fa-clock"></i> Faltan ${diasRest} día(s)
     </div>`;
 }
-
+console.log("REVISANDO FECHAS:", c.fechaImputacion, c.fechaActoConclusivo);
 const fechasYPlazo = `
     <div class="fechas-card">
         <div class="fecha-linea">
