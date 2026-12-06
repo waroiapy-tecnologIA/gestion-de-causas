@@ -3607,12 +3607,13 @@ function _fechaEfectiva(c) {
     const ord = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' ? c.prorrogaOrdinaria.nuevaFecha : null;
     const ext = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' ? c.prorrogaExtraordinaria.nuevaFecha : null;
     
-    // Usamos el nombre exacto: fechaActoConclusivo
-    return ext || ord || c.fechaActoConclusivo || null;
+    // ¡IMPORTANTE! Tiene que decir fechaActoConclusivo
+    return ext || ord || c.fechaActoConclusivo || null; 
 }
 
 function _plazoDesglosado(c) {
-    const vencBase = c.fechaActoConclusivo;
+    // ¡IMPORTANTE! Tiene que decir fechaActoConclusivo
+    const vencBase = c.fechaActoConclusivo; 
     const ord = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' ? c.prorrogaOrdinaria.nuevaFecha : null;
     const ext = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' ? c.prorrogaExtraordinaria.nuevaFecha : null;
 
@@ -3632,7 +3633,6 @@ function _plazoDesglosado(c) {
     }
     return txt;
 }
-
     function irAProrroga(id, tipo) {
     cargarCausaParaEditar(id);
     setTimeout(() => {
@@ -4433,9 +4433,9 @@ function _diasHasta(fecha) {
 function _fechaEfectiva(c) {
     const ord = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' ? c.prorrogaOrdinaria.nuevaFecha : null;
     const ext = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' ? c.prorrogaExtraordinaria.nuevaFecha : null;
-    return ext || ord || c['fecha-vencimiento-input'] || c.fechaVencimiento || null;
+    // Acá abajo corregimos el nombre de la variable:
+    return ext || ord || c.fechaActoConclusivo || null;
 }
-
 function _fmtFecha(f) {
     if (!f) return '';
     const d = new Date(f + 'T00:00:00');
@@ -4444,11 +4444,12 @@ function _fmtFecha(f) {
 }
 
 function _plazoDesglosado(c) {
-    const vencBase = c['fecha-vencimiento-input'] || c.fechaVencimiento;
+    // Acá también corregimos el nombre:
+    const vencBase = c.fechaActoConclusivo; 
     const ord = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' ? c.prorrogaOrdinaria.nuevaFecha : null;
     const ext = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' ? c.prorrogaExtraordinaria.nuevaFecha : null;
 
-    const base = _mesesEntre(c['fecha-imputacion'] || c.fechaImputacion, vencBase);
+    const base = _mesesEntre(c.fechaImputacion, vencBase);
     const mOrd = ord ? _mesesEntre(vencBase, ord) : 0;
     const mExt = ext ? _mesesEntre(ord || vencBase, ext) : 0;
 
@@ -4562,7 +4563,8 @@ if (!hayOrd && mesesBase < 6) {
 }
 
 let chipPlazo = '';
-    if (diasRest !== null && diasRest < 0) {
+
+if (diasRest !== null && diasRest < 0) {
     chipPlazo = `<div class="dias-restantes vencido">
         <i class="fas fa-exclamation-circle"></i>
         Vencido hace ${Math.abs(diasRest)} día(s)
@@ -4598,8 +4600,7 @@ else if (diasRest !== null) {
         <i class="fas fa-clock"></i> Faltan ${diasRest} día(s)
     </div>`;
 }
-console.log("REVISANDO FECHAS:", c.fechaImputacion, c.fechaActoConclusivo);
-const fechasYPlazo = `
+        const fechasYPlazo = `
     <div class="fechas-card">
         <div class="fecha-linea">
             <span class="fecha-label"><i class="fas fa-gavel"></i> Imputación:</span>
