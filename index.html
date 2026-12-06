@@ -3605,36 +3605,32 @@ function _diasHasta(fecha) {
 }
 
 function _fechaEfectiva(c) {
-    return c.nuevaFechaExtraordinaria || c.nuevaFechaOrdinaria || c.fechaVencimiento || null;
-}
-
-function _fmtFecha(f) {
-    if (!f) return '';
-    const d = new Date(f + 'T00:00:00');
-    if (isNaN(d)) return '';
-    return d.toLocaleDateString('es-PY', { day:'2-digit', month:'2-digit', year:'numeric' });
+    const ord = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' ? c.prorrogaOrdinaria.nuevaFecha : null;
+    const ext = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' ? c.prorrogaExtraordinaria.nuevaFecha : null;
+    return ext || ord || c['fecha-vencimiento-input'] || c.fechaVencimiento || null;
 }
 
 function _plazoDesglosado(c) {
-    const base = _mesesEntre(c.fechaImputacion, c.fechaVencimiento);
-    const ord  = c.nuevaFechaOrdinaria
-        ? _mesesEntre(c.fechaVencimiento, c.nuevaFechaOrdinaria) : 0;
-    const ext  = c.nuevaFechaExtraordinaria
-        ? _mesesEntre(c.nuevaFechaOrdinaria || c.fechaVencimiento, c.nuevaFechaExtraordinaria) : 0;
+    const vencBase = c['fecha-vencimiento-input'] || c.fechaVencimiento;
+    const ord = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' ? c.prorrogaOrdinaria.nuevaFecha : null;
+    const ext = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' ? c.prorrogaExtraordinaria.nuevaFecha : null;
+
+    const base = _mesesEntre(c['fecha-imputacion'] || c.fechaImputacion, vencBase);
+    const mOrd = ord ? _mesesEntre(vencBase, ord) : 0;
+    const mExt = ext ? _mesesEntre(ord || vencBase, ext) : 0;
 
     const partes = [base];
-    if (ord > 0) partes.push(ord);
-    if (ext > 0) partes.push(ext);
+    if (mOrd > 0) partes.push(mOrd);
+    if (mExt > 0) partes.push(mExt);
 
     const total = partes.reduce((a, b) => a + b, 0);
     let txt = partes.join(' + ') + ' mes' + (total === 1 ? '' : 'es');
 
-    if (ord > 0 && (base + ord) === 6 && ext === 0) {
+    if (mOrd > 0 && (base + mOrd) === 6 && mExt === 0) {
         txt += ' (ordinaria completa)';
     }
     return txt;
 }
-
 function irAProrroga(id, tipo) {
     cargarCausaParaEditar(id);
     setTimeout(() => {
@@ -4472,23 +4468,24 @@ function irAProrroga(id, tipo) {
         const textPreclusion = esActiva ? 'Activa' : (esActoConc ? 'Acto Conclusivo' : 'Precluida');
         const borderColor = esActiva ? '#1a2a4a' : (esActoConc ? '#0d47a1' : '#b33c3c');
 const fechaEf = _fechaEfectiva(c);
-const diasRest = _diasHasta(fechaEf);
+const diasRest = info ? info.dias : _diasHasta(fechaEf); // Usamos tu info.dias que es exacto
 
-const mesesBase    = _mesesEntre(c.fechaImputacion, c.fechaVencimiento);
-const hayOrdinaria = !!c.nuevaFechaOrdinaria;
-const hayExtra     = !!c.nuevaFechaExtraordinaria;
+const vencBase = c['fecha-vencimiento-input'] || c.fechaVencimiento;
+const hayOrd = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' && c.prorrogaOrdinaria.nuevaFecha;
+const hayExt = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' && c.prorrogaExtraordinaria.nuevaFecha;
+
+const mesesBase = _mesesEntre(c['fecha-imputacion'] || c.fechaImputacion, vencBase);
 
 let proximoPaso = null;
 let mesesDisponibles = 0;
-if (!hayOrdinaria && mesesBase < 6) {
+if (!hayOrd && mesesBase < 6) {
     proximoPaso = 'ordinaria';
     mesesDisponibles = 6 - mesesBase;
-} else if (!hayExtra) {
+} else if (!hayExt) {
     proximoPaso = 'extraordinaria';
 }
 
 let chipPlazo = '';
-
 if (diasRest !== null && diasRest < 0) {
     chipPlazo = `<div class="dias-restantes vencido">
         <i class="fas fa-exclamation-circle"></i>
@@ -4530,7 +4527,7 @@ const fechasYPlazo = `
     <div class="fechas-card">
         <div class="fecha-linea">
             <span class="fecha-label"><i class="fas fa-gavel"></i> Imputación:</span>
-            <span class="fecha-valor">${_fmtFecha(c.fechaImputacion) || '—'}</span>
+            <span class="fecha-valor">${_fmtFecha(c['fecha-imputacion'] || c.fechaImputacion) || '—'}</span>
         </div>
         <div class="fecha-linea">
             <span class="fecha-label"><i class="fas fa-flag-checkered"></i> Vence acto concl.:</span>
