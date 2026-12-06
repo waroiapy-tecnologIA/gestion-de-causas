@@ -4468,14 +4468,13 @@ function irAProrroga(id, tipo) {
         const textPreclusion = esActiva ? 'Activa' : (esActoConc ? 'Acto Conclusivo' : 'Precluida');
         const borderColor = esActiva ? '#1a2a4a' : (esActoConc ? '#0d47a1' : '#b33c3c');
 const fechaEf = _fechaEfectiva(c);
-const diasRest = info ? info.dias : _diasHasta(fechaEf); // Usamos tu info.dias que es exacto
+const diasRest = _diasHasta(fechaEf); // Lo calculamos directo para evitar errores
 
-const vencBase = c['fecha-vencimiento-input'] || c.fechaVencimiento;
+const vencBase = c['fecha-vencimiento-input'] || c.fechaVencimiento || c.fecha_vencimiento;
 const hayOrd = c.prorrogaOrdinaria && c.prorrogaOrdinaria.otorgada === 'Si' && c.prorrogaOrdinaria.nuevaFecha;
 const hayExt = c.prorrogaExtraordinaria && c.prorrogaExtraordinaria.otorgada === 'Si' && c.prorrogaExtraordinaria.nuevaFecha;
 
 const mesesBase = _mesesEntre(c['fecha-imputacion'] || c.fechaImputacion, vencBase);
-
 let proximoPaso = null;
 let mesesDisponibles = 0;
 if (!hayOrd && mesesBase < 6) {
