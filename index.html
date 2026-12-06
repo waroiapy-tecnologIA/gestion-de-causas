@@ -1069,6 +1069,73 @@
     .causa-card .prorroga-msg { display: none; }
     #modal-reauth { display: none !important; }
 }
+/* ===== Fechas y plazo en tarjeta ===== */
+.causa-card .fechas-card {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #e0e4ea;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.causa-card .fecha-linea {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    gap: 8px;
+}
+.causa-card .fecha-label {
+    color: #666;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.causa-card .fecha-label i { font-size: 10px; color: #1a2a4a; }
+.causa-card .fecha-valor {
+    color: #1a2a4a;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.causa-card .dias-restantes {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+    padding: 6px 9px;
+    border-radius: 5px;
+    background: #f0f2f5;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.causa-card .dias-restantes.ok      { background: #d4edda; color: #155724; }
+.causa-card .dias-restantes.proximo { background: #fff3cd; color: #856404; }
+.causa-card .dias-restantes.vencido { background: #f8d7da; color: #721c24; }
+.causa-card .dias-restantes .aviso-texto { flex: 1; min-width: 0; }
+.causa-card .dias-restantes .aviso-hint {
+    font-size: 10.5px;
+    font-weight: 400;
+    color: #6b5a00;
+    margin-top: 3px;
+    opacity: 0.9;
+}
+.btn-prorroga-extra {
+    margin-left: auto;
+    background: #d4a843;
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: background 0.15s;
+    white-space: nowrap;
+}
+.btn-prorroga-extra:hover { background: #b8922e; }
     </style>
 </head>
 <body>
@@ -3519,6 +3586,76 @@
         }
     }
 
+    function _mesesEntre(desde, hasta) {
+    if (!desde || !hasta) return 0;
+    const d1 = new Date(desde + 'T00:00:00');
+    const d2 = new Date(hasta + 'T00:00:00');
+    if (isNaN(d1) || isNaN(d2) || d2 <= d1) return 0;
+    let m = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+    if (d2.getDate() < d1.getDate()) m--;
+    return Math.max(0, m);
+}
+
+function _diasHasta(fecha) {
+    if (!fecha) return null;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const v = new Date(fecha + 'T00:00:00');
+    if (isNaN(v)) return null;
+    return Math.ceil((v - hoy) / 86400000);
+}
+
+function _fechaEfectiva(c) {
+    return c.nuevaFechaExtraordinaria || c.nuevaFechaOrdinaria || c.fechaVencimiento || null;
+}
+
+function _fmtFecha(f) {
+    if (!f) return '';
+    const d = new Date(f + 'T00:00:00');
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('es-PY', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+
+function _plazoDesglosado(c) {
+    const base = _mesesEntre(c.fechaImputacion, c.fechaVencimiento);
+    const ord  = c.nuevaFechaOrdinaria
+        ? _mesesEntre(c.fechaVencimiento, c.nuevaFechaOrdinaria) : 0;
+    const ext  = c.nuevaFechaExtraordinaria
+        ? _mesesEntre(c.nuevaFechaOrdinaria || c.fechaVencimiento, c.nuevaFechaExtraordinaria) : 0;
+
+    const partes = [base];
+    if (ord > 0) partes.push(ord);
+    if (ext > 0) partes.push(ext);
+
+    const total = partes.reduce((a, b) => a + b, 0);
+    let txt = partes.join(' + ') + ' mes' + (total === 1 ? '' : 'es');
+
+    if (ord > 0 && (base + ord) === 6 && ext === 0) {
+        txt += ' (ordinaria completa)';
+    }
+    return txt;
+}
+
+function irAProrroga(id, tipo) {
+    cargarCausaParaEditar(id);
+    setTimeout(() => {
+        const tabBtn = document.querySelector('[onclick*="tab2"]') ||
+                       Array.from(document.querySelectorAll('.tab-btn'))
+                           .find(b => b.textContent.toLowerCase().includes('juzgado'));
+        if (tabBtn) tabBtn.click();
+        setTimeout(() => {
+            const inputId = tipo === 'ordinaria'
+                ? 'fecha-prorroga-ordinaria'
+                : 'fecha-prorroga-extraordinaria';
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                input.focus();
+                input.style.boxShadow = '0 0 0 3px rgba(212,168,67,0.6)';
+                setTimeout(() => input.style.boxShadow = '', 2200);
+            }
+        }, 200);
+    }, 200);
+}
     // ================================================================
     // 12. CARGAR CAUSA PARA EDITAR
     // ================================================================
@@ -4334,25 +4471,94 @@
         const badgePreclusion = esActiva ? 'badge-activa' : (esActoConc ? 'badge-acto-conclusivo' : 'badge-precluida');
         const textPreclusion = esActiva ? 'Activa' : (esActoConc ? 'Acto Conclusivo' : 'Precluida');
         const borderColor = esActiva ? '#1a2a4a' : (esActoConc ? '#0d47a1' : '#b33c3c');
+const fechaEf = _fechaEfectiva(c);
+const diasRest = _diasHasta(fechaEf);
 
-        return `
-            <div class="causa-card" onclick="cargarCausaParaEditar('${c.id}')" style="border-left-color:${borderColor};">
-                <div class="numero">${alertaIcon} ${c.numCausa}</div>
-                <div class="caratula">${caratula}</div>
-                <span class="badge ${badge}">${badgeText}</span>
-                <span class="badge ${badgePreclusion}" style="margin-left:5px;">${textPreclusion}</span>
-                ${estadoBadge}
-                ${tieneAlertas ? `<span class="badge badge-alerta" style="margin-left:5px;"><i class="fas fa-exclamation-circle"></i> Alertas</span>` : ''}
-                ${diasInfo}
-                ${actoConclusivoMsg}
-                ${prorrogaMsg}
-                ${rebeldiaMsg}
-                <button class="calendario-btn" onclick="event.stopPropagation(); abrirGoogleCalendar('${c.id}')" title="Agregar al calendario"><i class="fas fa-calendar-plus"></i></button>
-<button class="eliminar-btn" onclick="event.stopPropagation(); eliminarCausa('${c.id}')"><i class="fas fa-trash-alt"></i></button>
-            </div>
-        `;
-    }
+const mesesBase    = _mesesEntre(c.fechaImputacion, c.fechaVencimiento);
+const hayOrdinaria = !!c.nuevaFechaOrdinaria;
+const hayExtra     = !!c.nuevaFechaExtraordinaria;
 
+let proximoPaso = null;
+let mesesDisponibles = 0;
+if (!hayOrdinaria && mesesBase < 6) {
+    proximoPaso = 'ordinaria';
+    mesesDisponibles = 6 - mesesBase;
+} else if (!hayExtra) {
+    proximoPaso = 'extraordinaria';
+}
+
+let chipPlazo = '';
+
+if (diasRest !== null && diasRest < 0) {
+    chipPlazo = `<div class="dias-restantes vencido">
+        <i class="fas fa-exclamation-circle"></i>
+        Vencido hace ${Math.abs(diasRest)} día(s)
+    </div>`;
+}
+else if (diasRest !== null && diasRest <= 15 && proximoPaso === 'ordinaria') {
+    chipPlazo = `<div class="dias-restantes proximo">
+        <div class="aviso-texto">
+            <i class="fas fa-exclamation-triangle"></i>
+            Faltan ${diasRest} día(s) – ¿Pedir prórroga <strong>ordinaria</strong>?
+            <div class="aviso-hint">Podés sumar hasta <strong>${mesesDisponibles} mes(es)</strong> para completar los 6 totales.</div>
+        </div>
+        <button class="btn-prorroga-extra"
+            onclick="event.stopPropagation();irAProrroga('${c.id}','ordinaria')">
+            Pedir <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>`;
+}
+else if (diasRest !== null && diasRest <= 15 && proximoPaso === 'extraordinaria') {
+    chipPlazo = `<div class="dias-restantes proximo">
+        <div class="aviso-texto">
+            <i class="fas fa-exclamation-triangle"></i>
+            Faltan ${diasRest} día(s) – ¿Pedir prórroga <strong>extraordinaria</strong>?
+        </div>
+        <button class="btn-prorroga-extra"
+            onclick="event.stopPropagation();irAProrroga('${c.id}','extraordinaria')">
+            Pedir <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>`;
+}
+else if (diasRest !== null) {
+    chipPlazo = `<div class="dias-restantes ok">
+        <i class="fas fa-clock"></i> Faltan ${diasRest} día(s)
+    </div>`;
+}
+
+const fechasYPlazo = `
+    <div class="fechas-card">
+        <div class="fecha-linea">
+            <span class="fecha-label"><i class="fas fa-gavel"></i> Imputación:</span>
+            <span class="fecha-valor">${_fmtFecha(c.fechaImputacion) || '—'}</span>
+        </div>
+        <div class="fecha-linea">
+            <span class="fecha-label"><i class="fas fa-flag-checkered"></i> Vence acto concl.:</span>
+            <span class="fecha-valor">${_fmtFecha(fechaEf) || '—'}</span>
+        </div>
+        <div class="fecha-linea">
+            <span class="fecha-label"><i class="fas fa-hourglass-half"></i> Plazo:</span>
+            <span class="fecha-valor">${_plazoDesglosado(c)}</span>
+        </div>
+    </div>
+    ${chipPlazo}
+`;
+            return `
+        <div class="causa-card" onclick="cargarCausaParaEditar('${c.id}')" style="border-left-color:${borderColor};">
+            <div class="numero">${alertaIcon} ${c.numCausa}</div>
+            <div class="caratula">${caratula}</div>
+            <span class="badge ${badge}">${badgeText}</span>
+            <span class="badge ${badgePreclusion}" style="margin-left:5px;">${textPreclusion}</span>
+            ${estadoBadge}
+            ${tieneAlertas ? `<span class="badge badge-alerta" style="margin-left:5px;"><i class="fas fa-exclamation-circle"></i> Alertas</span>` : ''}
+            ${fechasYPlazo}
+            ${prorrogaMsg}
+            ${rebeldiaMsg}
+            <button class="calendario-btn" onclick="event.stopPropagation(); abrirGoogleCalendar('${c.id}')" title="Agregar al calendario"><i class="fas fa-calendar-plus"></i></button>
+            <button class="eliminar-btn" onclick="event.stopPropagation(); eliminarCausa('${c.id}')"><i class="fas fa-trash-alt"></i></button>
+        </div>
+    `;
+}
         function getEstadoLabel(valor) {
         const map = {
             'activa': 'Imputación',
