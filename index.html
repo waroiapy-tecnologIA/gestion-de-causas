@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="/codigo-penal/datos/catalogo.js"></script>
+    <script src="/codigo-penal/datos/sugerencias.js"></script>
 
     <!-- Motor inline del catálogo penal (NO borrar: reemplaza codigo-penal/catalogo.js) -->
     <script>
@@ -1168,6 +1169,49 @@
 }
 .seccion-body { display: contents; }
 .seccion-body.collapsed { display: none; }
+/* ===== PANEL DE SUGERENCIAS DE INVESTIGACIÓN ===== */
+.cp-sugerencias-panel {
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: #f4f7fb;
+    border: 1px solid #cfd8e3;
+    border-left: 4px solid #1a2a4a;
+    border-radius: 8px;
+}
+.cp-sugerencias-panel h4 {
+    color: #1a2a4a;
+    font-size: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.cp-sugerencias-bloque { margin-bottom: 10px; }
+.cp-sugerencias-bloque ul {
+    margin: 4px 0 8px 18px;
+    padding: 0;
+    font-size: 12.5px;
+    color: #333;
+    line-height: 1.45;
+}
+.cp-sugerencias-bloque li { margin-bottom: 3px; }
+.cp-sugerencias-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.cp-sugerencias-aviso {
+    font-size: 12px;
+    color: #666;
+    background: #fff8e1;
+    border-left: 3px solid #d4a843;
+    padding: 8px 10px;
+    border-radius: 4px;
+}
+@media print {
+    .cp-sugerencias-panel, .cp-guia-hecho, .cp-sugerencias-acciones { display: none !important; }
+}
     </style>
 </head>
 <body>
@@ -1360,6 +1404,12 @@
                         </div>
                         <div id="incisos-container" style="margin-top:6px;"><div id="incisos-opciones"></div></div>
                         <div id="lista-hechos" style="margin-top:6px;"></div>
+                        <div id="sugerencias-panel" class="cp-sugerencias-panel no-print">
+    <div class="cp-sugerencias-aviso">
+        <i class="fas fa-lightbulb" style="color:#d4a843;"></i>
+        Seleccione un hecho punible y sus incisos para ver los elementos a probar y las diligencias sugeridas.
+    </div>
+</div>
                     </div>
 
                     <div class="form-group">
@@ -3847,8 +3897,9 @@ function _plazoDesglosado(c) {
         const hecho = document.getElementById('hecho-selector').value;
         const container = document.getElementById('incisos-opciones');
         container.innerHTML = '';
-        if (!hecho || !CONFIG.hechos[hecho]) {
+               if (!hecho || !CONFIG.hechos[hecho]) {
             container.innerHTML = '<span class="text-muted">Seleccione un hecho punible</span>';
+            renderizarSugerenciasSeleccionActual();
             return;
         }
         const config = CONFIG.hechos[hecho];
@@ -3889,12 +3940,14 @@ function _plazoDesglosado(c) {
                         numeralContainer.querySelectorAll('.numeral-check').forEach(cb => cb.checked = false);
                     }
                 }
-                generarCaratula();
+                               generarCaratula();
+                renderizarSugerenciasSeleccionActual();
             });
         });
-        document.querySelectorAll('.numeral-check').forEach(el => {
+                document.querySelectorAll('.numeral-check').forEach(el => {
             el.addEventListener('change', generarCaratula);
         });
+        renderizarSugerenciasSeleccionActual();
     }
 
     function agregarHecho() {
@@ -5444,6 +5497,150 @@ function abrirGoogleCalendar(causaId) {
 
         localStorage.setItem('seccion-acto-colapsada', ahoraColapsada ? 'true' : 'false');
     }
+    // ================================================================
+// SUGERENCIAS DE INVESTIGACIÓN (ESTÁTICO, SIN IA)
+// ================================================================
+function _claveArticuloSugerencia(hechoId, config) {
+    if (!hechoId) return '';
+    let num = '';
+    if (config && config.numero) num = String(config.numero);
+    if (!num) {
+        const m = String(hechoId).match(/(\d+[a-zA-Z]?)/);
+        if (m) num = m[1];
+    }
+    return num.replace(/^0+/, '');
+}
+
+function _buscarSugerencia(hechoId, config) {
+    if (!window.CP_SUGERENCIAS) return null;
+    const clave = _claveArticuloSugerencia(hechoId, config);
+    return window.CP_SUGERENCIAS[clave] || null;
+}
+
+function _listaHTML(items) {
+    if (!items || !items.length) return '';
+    return '<ul>' + items.map(i => `<li>${escapeHTML(i)}</li>`).join('') + '</ul>';
+}
+
+function _renderBloqueSugerencia(sug, incisosSeleccionadosIds) {
+    if (!sug) return '';
+    let html = '';
+    const url = sug.urlOficial || '#';
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <strong style="color:#1a2a4a;font-size:13px;">${escapeHTML(sug.titulo || 'Guía de investigación')}</strong>
+        <a href="${url}" target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i class="fas fa-book-open"></i> Texto oficial</a>
+    </div>`;
+
+    if (sug.incisos && Object.keys(sug.incisos).length > 0) {
+        const ids = (incisosSeleccionadosIds && incisosSeleccionadosIds.length)
+            ? incisosSeleccionadosIds
+            : Object.keys(sug.incisos);
+        ids.forEach(idInc => {
+            const inc = sug.incisos[idInc] || sug.incisos[String(idInc).replace(/\D/g, '')];
+            if (!inc) return;
+            html += `<div class="cp-sugerencias-bloque">
+                <div style="font-weight:600;color:#1a2a4a;font-size:12.5px;margin:6px 0 2px;">${escapeHTML(inc.titulo || ('Inciso ' + idInc))}</div>
+                <div style="font-size:12px;color:#555;"><strong>Elementos a probar:</strong>${_listaHTML(inc.elementos)}</div>
+                <div style="font-size:12px;color:#555;"><strong>Diligencias sugeridas:</strong>${_listaHTML(inc.diligencias)}</div>
+            </div>`;
+        });
+    } else {
+        html += `<div class="cp-sugerencias-bloque">
+            <div style="font-size:12px;color:#555;"><strong>Elementos a probar:</strong>${_listaHTML(sug.elementos)}</div>
+            <div style="font-size:12px;color:#555;"><strong>Diligencias sugeridas:</strong>${_listaHTML(sug.diligencias)}</div>
+        </div>`;
+    }
+    return html;
+}
+
+function _recolectarDiligenciasSugeridas(sug, incisosSeleccionadosIds) {
+    const res = [];
+    if (!sug) return res;
+    if (sug.incisos && Object.keys(sug.incisos).length > 0) {
+        const ids = (incisosSeleccionadosIds && incisosSeleccionadosIds.length)
+            ? incisosSeleccionadosIds
+            : Object.keys(sug.incisos);
+        ids.forEach(idInc => {
+            const inc = sug.incisos[idInc] || sug.incisos[String(idInc).replace(/\D/g, '')];
+            if (inc && Array.isArray(inc.diligencias)) res.push(...inc.diligencias);
+        });
+    } else if (Array.isArray(sug.diligencias)) {
+        res.push(...sug.diligencias);
+    }
+    return [...new Set(res)];
+}
+
+function enviarDiligenciasSugeridasATab7(diligencias, tituloRef) {
+    if (!diligencias || !diligencias.length) { alert('No hay diligencias sugeridas para enviar.'); return; }
+    const hoy = new Date().toISOString().slice(0, 10);
+    const usuario = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.nombre)
+        ? currentUserData.nombre
+        : (typeof currentUser !== 'undefined' && currentUser ? currentUser.email : 'Usuario');
+    let agregadas = 0;
+    diligencias.forEach(texto => {
+        const yaExiste = diligenciasTemporales.some(d => (d.detalle || '').trim().toLowerCase() === texto.trim().toLowerCase());
+        if (!yaExiste) {
+            diligenciasTemporales.push({
+                id: 'dil-sug-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                fecha: hoy,
+                tipo: 'otro',
+                responsable: '',
+                detalle: texto + (tituloRef ? ` (Sugerida – ${tituloRef})` : ' (Sugerida)'),
+                usuario,
+                registradoEn: new Date().toISOString()
+            });
+            agregadas++;
+        }
+    });
+    if (agregadas > 0) {
+        renderizarDiligencias();
+        if (typeof causaActualId !== 'undefined' && causaActualId) {
+            actualizarCausa({ diligencias: diligenciasTemporales });
+            actualizarEstadoSeccion('tab7', true);
+        } else {
+            actualizarEstadoSeccion('tab7', false);
+        }
+        alert(`Se agregaron ${agregadas} diligencia(s) sugerida(s) a la pestaña "Diligencias".`);
+    } else {
+        alert('Las diligencias sugeridas ya estaban registradas en la pestaña "Diligencias".');
+    }
+}
+
+function renderizarSugerenciasSeleccionActual() {
+    const panel = document.getElementById('sugerencias-panel');
+    if (!panel) return;
+    const hechoId = document.getElementById('hecho-selector')?.value || '';
+    if (!hechoId) {
+        panel.innerHTML = `<div class="cp-sugerencias-aviso"><i class="fas fa-lightbulb" style="color:#d4a843;"></i> Seleccione un hecho punible y sus incisos para ver los elementos a probar y las diligencias sugeridas.</div>`;
+        return;
+    }
+    const config = CONFIG.hechos[hechoId];
+    const sug = _buscarSugerencia(hechoId, config);
+    if (!sug) {
+        panel.innerHTML = `<div class="cp-sugerencias-aviso">Este artículo todavía no tiene una guía específica cargada en <code>sugerencias.js</code>.</div>`;
+        return;
+    }
+    const incisosMarcados = Array.from(document.querySelectorAll('.inciso-check:checked')).map(el => el.value);
+    const htmlBloque = _renderBloqueSugerencia(sug, incisosMarcados);
+    panel.innerHTML = `
+        ${htmlBloque}
+        <div class="cp-sugerencias-acciones">
+            <button type="button" class="btn btn-sm btn-success" onclick="enviarDiligenciasSugeridasDesdePanel()">
+                <i class="fas fa-tasks"></i> Enviar diligencias sugeridas a Tab 7
+            </button>
+        </div>
+    `;
+}
+
+function enviarDiligenciasSugeridasDesdePanel() {
+    const hechoId = document.getElementById('hecho-selector')?.value || '';
+    const config = CONFIG.hechos[hechoId];
+    const sug = _buscarSugerencia(hechoId, config);
+    if (!sug) return;
+    const incisosMarcados = Array.from(document.querySelectorAll('.inciso-check:checked')).map(el => el.value);
+    const diligencias = _recolectarDiligenciasSugeridas(sug, incisosMarcados);
+    enviarDiligenciasSugeridasATab7(diligencias, sug.titulo || hechoId);
+}
     </script>
 </body>
 </html>
