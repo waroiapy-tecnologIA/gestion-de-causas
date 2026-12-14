@@ -395,7 +395,7 @@
         .seccion-activas { background: #d4edda; color: #155724; border-left: 5px solid #2a7d4f; }
         .seccion-acto { background: #bbdefb; color: #0d47a1; border-left: 5px solid #1976d2; }
         .seccion-sin-imputacion { background: #e0e0e0; color: #424242; border-left: 5px solid #757575; }
-
+        .seccion-rebeldes { background: #e1bee7; color: #4a148c; border-left: 5px solid #7b1fa2; }
         #modal-resumen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; align-items: center; justify-content: center; overflow: auto; padding: 20px; }
         #modal-resumen .modal-contenido { background: #fff; max-width: 1050px; width: 100%; border-radius: 12px; padding: 25px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); position: relative; max-height: 90vh; overflow-y: auto; }
         #modal-resumen .modal-cerrar { position: absolute; top: 12px; right: 18px; background: transparent; border: none; font-size: 28px; cursor: pointer; color: #888; }
@@ -5328,13 +5328,15 @@ function abrirGoogleCalendar(causaId) {
     function categorizarCausa(c) {
         const info = calcularInfoPlazo(c);
         const estado = c.estadoCausa || 'activa';
+        // NUEVO: rebeldía activa (y no levantada) → sección propia
+        if (info.rebeldiaActiva && !info.rebeldiaLevantamiento) return 'rebeldes';
         if (esActoConclusivoPresentado(estado)) return 'acto';
         if (info.estado === 'vencido' || info.estado === 'proximo') return 'urgentes';
         if (info.estado === 'sin_fecha' || !c.fechaActoConclusivo) return 'sin-imputacion';
         return 'activas';
     }
 
-    function renderCausasAgrupadas(lista, opciones = {}) {
+        function renderCausasAgrupadas(lista, opciones = {}) {
         const { autoExpandActo = false } = opciones;
         const grid = document.getElementById('causa-grid');
         const contador = document.getElementById('contador-causas');
@@ -5348,7 +5350,8 @@ function abrirGoogleCalendar(causaId) {
         if (contador) contador.textContent = `(${lista.length})`;
 
         const grupos = {
-            urgentes:         { titulo: 'URGENTES (plazo vencido o próximo)', clase: 'seccion-urgentes',       icono: 'fa-exclamation-triangle', items: [] },
+            rebeldes:         { titulo: 'REBELDES (rebeldía activa)',          clase: 'seccion-rebeldes',       icono: 'fa-user-slash',           items: [] },
+            urgentes:         { titulo: 'URGENTES (plazo vencido o próximo)',  clase: 'seccion-urgentes',       icono: 'fa-exclamation-triangle', items: [] },
             acto:             { titulo: 'ACTO CONCLUSIVO PRESENTADO',          clase: 'seccion-acto',           icono: 'fa-file-signature',       items: [] },
             activas:          { titulo: 'ACTIVAS EN PLAZO (IMPUTADOS)',        clase: 'seccion-activas',        icono: 'fa-check-circle',         items: [] },
             'sin-imputacion': { titulo: 'SIN IMPUTACIÓN / SIN PLAZO',          clase: 'seccion-sin-imputacion', icono: 'fa-hourglass-start',      items: [] }
@@ -5363,6 +5366,14 @@ function abrirGoogleCalendar(causaId) {
             const info = calcularInfoPlazo(c);
             return (info.dias !== null && info.dias !== undefined) ? info.dias : Number.POSITIVE_INFINITY;
         }
+
+        // NUEVO: rebeldes ordenados por fecha de declaración (más antigua primero)
+        grupos.rebeldes.items.sort((a, b) => {
+            const fa = a.rebeldia?.fecha || '';
+            const fb = b.rebeldia?.fecha || '';
+            if (fa !== fb) return fa.localeCompare(fb);
+            return ordenarPorNumero(a, b);
+        });
 
         grupos.urgentes.items.sort((a, b) => {
             const da = diasDe(a), db = diasDe(b);
@@ -5384,7 +5395,8 @@ function abrirGoogleCalendar(causaId) {
         const colapsadaPersistida = localStorage.getItem('seccion-acto-colapsada') !== 'false';
         const actoColapsada = actoHayItems ? (autoExpandActo ? false : colapsadaPersistida) : false;
 
-        const orden = ['urgentes', 'acto', 'activas', 'sin-imputacion'];
+        // NUEVO: 'rebeldes' va primero, después el resto
+        const orden = ['rebeldes', 'urgentes', 'acto', 'activas', 'sin-imputacion'];
         let html = '';
 
         orden.forEach(key => {
