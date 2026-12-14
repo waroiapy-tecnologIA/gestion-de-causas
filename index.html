@@ -5497,7 +5497,7 @@ function abrirGoogleCalendar(causaId) {
 
         localStorage.setItem('seccion-acto-colapsada', ahoraColapsada ? 'true' : 'false');
     }
-    // ================================================================
+   // ================================================================
 // SUGERENCIAS DE INVESTIGACIÓN (ESTÁTICO, SIN IA)
 // ================================================================
 function _claveArticuloSugerencia(hechoId, config) {
@@ -5522,6 +5522,38 @@ function _listaHTML(items) {
     return '<ul>' + items.map(i => `<li>${escapeHTML(i)}</li>`).join('') + '</ul>';
 }
 
+function _resolverIncisoSugerencia(sug, idInc) {
+    if (!sug || !sug.incisos) return null;
+    const raw = String(idInc || '').trim();
+    if (sug.incisos[raw]) return sug.incisos[raw];
+
+    const claves = Object.keys(sug.incisos);
+    const nums = raw.match(/\d+/g) || [];
+
+    // 1. Probar de atrás hacia adelante (ej: "art-225-inc-1" -> "1")
+    for (let i = nums.length - 1; i >= 0; i--) {
+        const n = String(parseInt(nums[i], 10));
+        if (sug.incisos[n]) return sug.incisos[n];
+        if (sug.incisos[nums[i]]) return sug.incisos[nums[i]];
+    }
+    // 2. Probar de adelante hacia atrás
+    for (let i = 0; i < nums.length; i++) {
+        const n = String(parseInt(nums[i], 10));
+        if (sug.incisos[n]) return sug.incisos[n];
+    }
+    // 3. Letras a/b/c -> 1/2/3
+    const letras = raw.match(/[a-zA-Z]/g);
+    if (letras) {
+        for (const l of letras) {
+            const n = String(l.toLowerCase().charCodeAt(0) - 96);
+            if (sug.incisos[n]) return sug.incisos[n];
+        }
+    }
+    // 4. Si hay un solo inciso en la sugerencia, devolverlo
+    if (claves.length === 1) return sug.incisos[claves[0]];
+    return null;
+}
+
 function _renderBloqueSugerencia(sug, incisosSeleccionadosIds) {
     if (!sug) return '';
     let html = '';
@@ -5535,11 +5567,21 @@ function _renderBloqueSugerencia(sug, incisosSeleccionadosIds) {
         const ids = (incisosSeleccionadosIds && incisosSeleccionadosIds.length)
             ? incisosSeleccionadosIds
             : Object.keys(sug.incisos);
+
+        let bloques = [];
         ids.forEach(idInc => {
-            const inc = sug.incisos[idInc] || sug.incisos[String(idInc).replace(/\D/g, '')];
-            if (!inc) return;
+            const inc = _resolverIncisoSugerencia(sug, idInc);
+            if (inc) bloques.push({ id: idInc, inc });
+        });
+
+        // Si no coincidió ninguno, mostrar todos los incisos disponibles
+        if (bloques.length === 0) {
+            Object.keys(sug.incisos).forEach(k => bloques.push({ id: k, inc: sug.incisos[k] }));
+        }
+
+        bloques.forEach(({ id, inc }) => {
             html += `<div class="cp-sugerencias-bloque">
-                <div style="font-weight:600;color:#1a2a4a;font-size:12.5px;margin:6px 0 2px;">${escapeHTML(inc.titulo || ('Inciso ' + idInc))}</div>
+                <div style="font-weight:600;color:#1a2a4a;font-size:12.5px;margin:6px 0 2px;">${escapeHTML(inc.titulo || ('Inciso ' + id))}</div>
                 <div style="font-size:12px;color:#555;"><strong>Elementos a probar:</strong>${_listaHTML(inc.elementos)}</div>
                 <div style="font-size:12px;color:#555;"><strong>Diligencias sugeridas:</strong>${_listaHTML(inc.diligencias)}</div>
             </div>`;
@@ -5556,17 +5598,28 @@ function _renderBloqueSugerencia(sug, incisosSeleccionadosIds) {
 function _recolectarDiligenciasSugeridas(sug, incisosSeleccionadosIds) {
     const res = [];
     if (!sug) return res;
+
     if (sug.incisos && Object.keys(sug.incisos).length > 0) {
         const ids = (incisosSeleccionadosIds && incisosSeleccionadosIds.length)
             ? incisosSeleccionadosIds
             : Object.keys(sug.incisos);
+
         ids.forEach(idInc => {
-            const inc = sug.incisos[idInc] || sug.incisos[String(idInc).replace(/\D/g, '')];
+            const inc = _resolverIncisoSugerencia(sug, idInc);
             if (inc && Array.isArray(inc.diligencias)) res.push(...inc.diligencias);
         });
+
+        // Respaldo: si no coincidió ningún inciso, juntar todas las diligencias del artículo
+        if (res.length === 0) {
+            Object.keys(sug.incisos).forEach(k => {
+                const inc = sug.incisos[k];
+                if (inc && Array.isArray(inc.diligencias)) res.push(...inc.diligencias);
+            });
+        }
     } else if (Array.isArray(sug.diligencias)) {
         res.push(...sug.diligencias);
     }
+
     return [...new Set(res)];
 }
 
