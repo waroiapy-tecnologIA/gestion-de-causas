@@ -1136,6 +1136,25 @@
     white-space: nowrap;
 }
 .btn-prorroga-extra:hover { background: #b8922e; }
+/* ===== Acordeón de sección Actos Conclusivos ===== */
+.seccion-grupo.seccion-clickable {
+    cursor: pointer;
+    user-select: none;
+    transition: filter 0.15s;
+}
+.seccion-grupo.seccion-clickable:hover { filter: brightness(0.94); }
+.seccion-grupo.seccion-clickable:focus-visible {
+    outline: 2px solid #1a2a4a;
+    outline-offset: 2px;
+}
+.seccion-grupo .chevron-seccion {
+    font-size: 11px;
+    width: 14px;
+    text-align: center;
+}
+
+.seccion-body { display: contents; }
+.seccion-body.collapsed { display: none; }
     </style>
 </head>
 <body>
@@ -4697,14 +4716,65 @@ else if (diasRest !== null) {
         return alertas.length > 0;
     }
 
-    function filtrarCausas() {
+        function filtrarCausas() {
         const term = document.getElementById('buscador').value.toLowerCase().trim();
-        document.querySelectorAll('.causa-card').forEach(card => {
-            const texto = card.textContent.toLowerCase();
-            card.style.display = texto.includes(term) ? '' : 'none';
-        });
-    }
+        const grid = document.getElementById('causa-grid');
+        if (!grid) return;
 
+        // 1. Filtrar tarjetas ya renderizadas
+        grid.querySelectorAll('.causa-card').forEach(card => {
+            const texto = card.textContent.toLowerCase();
+            card.style.display = (!term || texto.includes(term)) ? '' : 'none';
+        });
+
+        // 2. Ocultar headers de secciones sin tarjetas visibles
+        grid.querySelectorAll('.seccion-grupo').forEach(header => {
+            let hayVisibles = false;
+            const next = header.nextElementSibling;
+            if (next && next.classList.contains('seccion-body')) {
+                hayVisibles = Array.from(next.querySelectorAll('.causa-card'))
+                    .some(c => c.style.display !== 'none');
+                next.style.display = hayVisibles ? '' : 'none';
+            } else {
+                let n = next;
+                while (n && !n.classList.contains('seccion-grupo')) {
+                    if (n.classList.contains('causa-card') && n.style.display !== 'none') {
+                        hayVisibles = true;
+                        break;
+                    }
+                    n = n.nextElementSibling;
+                }
+            }
+            header.style.display = hayVisibles ? '' : 'none';
+        });
+
+        // 3. Auto-expandir "acto" si hay búsqueda, o restaurar estado persistido
+        const bodyActo = document.getElementById('seccion-body-acto');
+        const headerActo = grid.querySelector('.seccion-grupo.seccion-clickable');
+        if (bodyActo && headerActo) {
+            const chev = headerActo.querySelector('.chevron-seccion');
+            if (term) {
+                const tieneVisibles = Array.from(bodyActo.querySelectorAll('.causa-card'))
+                    .some(c => c.style.display !== 'none');
+                if (tieneVisibles) {
+                    bodyActo.classList.remove('collapsed');
+                    headerActo.setAttribute('aria-expanded', 'true');
+                    if (chev) {
+                        chev.classList.remove('fa-chevron-right');
+                        chev.classList.add('fa-chevron-down');
+                    }
+                }
+            } else {
+                const colapsadaPersistida = localStorage.getItem('seccion-acto-colapsada') !== 'false';
+                bodyActo.classList.toggle('collapsed', colapsadaPersistida);
+                headerActo.setAttribute('aria-expanded', String(!colapsadaPersistida));
+                if (chev) {
+                    chev.classList.toggle('fa-chevron-right', colapsadaPersistida);
+                    chev.classList.toggle('fa-chevron-down', !colapsadaPersistida);
+                }
+            }
+        }
+    }
     // ================================================================
     // 16. ELIMINAR
     // ================================================================
@@ -5310,6 +5380,139 @@ function abrirGoogleCalendar(causaId) {
         console.log('✅ Contador de accesos: 1 por día calendario.');
         console.log('✅ Suscripciones flexibles para renovaciones: 30 / 90 / 180 / 365 días.');
     });
+        /* =========================================================
+       ACORDEÓN DE CAUSAS AGRUPADAS  (versión final)
+       ========================================================= */
+
+    function categorizarCausa(c) {
+        const info = calcularInfoPlazo(c);
+        const estado = c.estadoCausa || 'activa';
+
+        // 1. Acto conclusivo YA PRESENTADO → sección colapsable
+        if (esActoConclusivoPresentado(estado)) return 'acto';
+
+        // 2. Urgentes: vencido o próximo
+        if (info.estado === 'vencido' || info.estado === 'proximo') return 'urgentes';
+
+        // 3. Sin imputación / sin plazo
+        if (info.estado === 'sin_fecha' || !c.fechaActoConclusivo) return 'sin-imputacion';
+
+        // 4. Resto → activas
+        return 'activas';
+    }
+
+    function renderCausasAgrupadas(lista, opciones = {}) {
+        const { autoExpandActo = false } = opciones;
+        const grid = document.getElementById('causa-grid');
+        const contador = document.getElementById('contador-causas');
+        if (!grid) return;
+
+        // Empty state
+        if (!lista || lista.length === 0) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-folder-open"></i><p>No hay causas registradas. Haga clic en "Nueva Causa" para comenzar.</p></div>`;
+            if (contador) contador.textContent = '(0)';
+            return;
+        }
+        if (contador) contador.textContent = `(${lista.length})`;
+
+        const grupos = {
+            urgentes:         { titulo: 'URGENTES (plazo vencido o próximo)', clase: 'seccion-urgentes',       icono: 'fa-exclamation-triangle', items: [] },
+            acto:             { titulo: 'ACTO CONCLUSIVO PRESENTADO',          clase: 'seccion-acto',           icono: 'fa-file-signature',       items: [] },
+            activas:          { titulo: 'ACTIVAS EN PLAZO (IMPUTADOS)',        clase: 'seccion-activas',        icono: 'fa-check-circle',         items: [] },
+            'sin-imputacion': { titulo: 'SIN IMPUTACIÓN / SIN PLAZO',          clase: 'seccion-sin-imputacion', icono: 'fa-hourglass-start',      items: [] }
+        };
+
+        lista.forEach(c => grupos[categorizarCausa(c)].items.push(c));
+
+        // === Sorting (igual que la versión original) ===
+        const ordenarPorNumero = (a, b) =>
+            (a.numCausa || '').toString().localeCompare((b.numCausa || '').toString(), undefined, { numeric: true });
+
+        function diasDe(c) {
+            const info = calcularInfoPlazo(c);
+            return (info.dias !== null && info.dias !== undefined) ? info.dias : Number.POSITIVE_INFINITY;
+        }
+
+        // Urgentes: vencidas al final, no-vencidas ordenadas por días asc
+        grupos.urgentes.items.sort((a, b) => {
+            const da = diasDe(a), db = diasDe(b);
+            const aVencida = da < 0, bVencida = db < 0;
+            if (aVencida !== bVencida) return aVencida ? 1 : -1;
+            if (!aVencida) {
+                if (da !== db) return da - db;
+                return ordenarPorNumero(a, b);
+            }
+            if (da !== db) return db - da;
+            return ordenarPorNumero(a, b);
+        });
+
+        grupos.acto.items.sort(ordenarPorNumero);
+        grupos['sin-imputacion'].items.sort(ordenarPorNumero);
+
+        grupos.activas.items.sort((a, b) => {
+            const da = diasDe(a), db = diasDe(b);
+            if (da !== db) return da - db;
+            return ordenarPorNumero(a, b);
+        });
+
+        // === Estado de la sección "acto" (colapsable) ===
+        const actoHayItems = grupos.acto.items.length > 0;
+        const colapsadaPersistida = localStorage.getItem('seccion-acto-colapsada') !== 'false';
+        const actoColapsada = actoHayItems
+            ? (autoExpandActo ? false : colapsadaPersistida)
+            : false;
+
+        const orden = ['urgentes', 'acto', 'activas', 'sin-imputacion'];
+        let html = '';
+
+        orden.forEach(key => {
+            const g = grupos[key];
+            if (!g.items.length) return;
+
+            if (key === 'acto') {
+                // Sección colapsable con header clickeable
+                html += `
+                    <div class="seccion-grupo ${g.clase} seccion-clickable ${actoColapsada ? 'colapsada' : ''}"
+                         role="button"
+                         tabindex="0"
+                         aria-expanded="${!actoColapsada}"
+                         aria-controls="seccion-body-acto"
+                         onclick="toggleSeccionActo()"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSeccionActo();}">
+                        <i class="fas fa-chevron-${actoColapsada ? 'right' : 'down'} chevron-seccion"></i>
+                        <i class="fas ${g.icono}"></i>
+                        ${g.titulo}
+                        <span class="contador-grupo">${g.items.length} causa${g.items.length > 1 ? 's' : ''}</span>
+                    </div>
+                    <div class="seccion-body ${actoColapsada ? 'collapsed' : ''}" id="seccion-body-acto">
+                        ${g.items.map(c => generarCardCausa(c)).join('')}
+                    </div>`;
+            } else {
+                // Sección normal (siempre visible)
+                html += `<div class="seccion-grupo ${g.clase}"><i class="fas ${g.icono}"></i> ${g.titulo}<span class="contador-grupo">${g.items.length} causa${g.items.length > 1 ? 's' : ''}</span></div>`;
+                html += g.items.map(c => generarCardCausa(c)).join('');
+            }
+        });
+
+        grid.innerHTML = html;
+    }
+
+    function toggleSeccionActo() {
+        const body   = document.getElementById('seccion-body-acto');
+        const header = document.querySelector('.seccion-grupo.seccion-clickable');
+        if (!body || !header) return;
+
+        const ahoraColapsada = body.classList.toggle('collapsed');
+        header.setAttribute('aria-expanded', String(!ahoraColapsada));
+
+        const chev = header.querySelector('.chevron-seccion');
+        if (chev) {
+            chev.classList.toggle('fa-chevron-right', ahoraColapsada);
+            chev.classList.toggle('fa-chevron-down', !ahoraColapsada);
+        }
+
+        localStorage.setItem('seccion-acto-colapsada', ahoraColapsada ? 'true' : 'false');
+    }
     </script>
 </body>
 </html>
