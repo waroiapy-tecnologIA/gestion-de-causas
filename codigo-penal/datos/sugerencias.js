@@ -1,188 +1,6 @@
 // /codigo-penal/datos/sugerencias.js
 // Base estática de sugerencias de investigación penal (sin IA, sin backend)
 window.CP_SUGERENCIAS = {
-  "225": {
-    titulo: "Incumplimiento del deber legal alimentario",
-    urlOficial: "/codigo-penal/index.html#articulo=225",
-    incisos: {
-      "1": {
-        titulo: "Inc. 1° – Incumplimiento con empeoramiento de condiciones básicas",
-        elementos: [
-          "Existencia del deber legal alimentario (filiación, matrimonio, tutela, guarda o resolución)",
-          "Conducta omisiva: falta de pago o de provisión directa de alimentos",
-          "Resultado típico: empeoramiento de las condiciones básicas de vida del titular (o producción de no haber cumplido otro)",
-          "Capacidad real de acción del obligado (poder económico/físico para cumplir)",
-          "Dolo: conocimiento del deber legal y de la situación de necesidad del titular"
-        ],
-        diligencias: [
-          "Partida de nacimiento del titular (acredita filiación)",
-          "Informe de asistente social sobre condiciones de vida, vivienda y alimentación",
-          "Informe de ingresos, propiedades y estilo de vida del obligado",
-          "Testimonial de la persona cuidadora sobre la falta de prestación",
-          "Informe escolar / médico sobre deterioro de salud o educación"
-        ]
-      },
-      "2": {
-        titulo: "Inc. 2° – Incumplimiento de deber en convenio o resolución judicial",
-        elementos: [
-          "Existencia de convenio judicialmente aprobado o resolución judicial firme que fije alimentos",
-          "Incumplimiento de la cuota o prestación ordenada",
-          "Capacidad de pago del obligado",
-          "Conocimiento del obligado (notificación personal del título)"
-        ],
-        diligencias: [
-          "Copia autenticada del convenio o resolución judicial",
-          "Certificación de la Secretaría del Juzgado sobre cuotas impagas",
-          "Informe del REDAM (Registro de Deudores Alimentarios Morosos)",
-          "Extractos bancarios o constancia de falta de depósito",
-          "Informe de ingresos y bienes del obligado",
-          "Constancia de notificación personal de la resolución al obligado"
-        ]
-      }
-    }
-  },
-
-  "229": {
-    titulo: "Violencia familiar",
-    urlOficial: "/codigo-penal/index.html#articulo=229",
-    elementos: [
-      "Relación de parentesco, matrimonio, convivencia o dependencia entre víctima y agresor",
-      "Conducta de violencia física, psíquica o sexual",
-      "Ánimo de dominación o sometimiento (según doctrina/jurisprudencia)",
-      "Resultado lesivo o afectación a la integridad de la víctima"
-    ],
-    diligencias: [
-      "Acta de denuncia y declaración de la víctima",
-      "Certificado médico forense / lesiones",
-      "Informe psicológico o psiquiátrico de la víctima",
-      "Cuestionario de riesgo (Pestaña 3)",
-      "Denuncias previas o medidas cautelares anteriores",
-      "Testimonial de testigos y/o familiares"
-    ]
-  },
-
-  "173": {
-    titulo: "Hurto",
-    urlOficial: "/codigo-penal/index.html#articulo=173",
-    elementos: [
-      "Sustracción de una cosa mueble ajena",
-      "Ánimo de apropiación (animus lucrandi)",
-      "Inexistencia de fuerza o violencia en las personas o cosas (para distinguir de robo)"
-    ],
-    diligencias: [
-      "Denuncia y declaración de la víctima con detalle de bienes",
-      "Acta de inspección ocular del lugar",
-      "Imágenes de cámaras de seguridad / testigos",
-      "Facturas o documentos de propiedad de los bienes sustraídos",
-      "Informe pericial de valoración de los bienes"
-    ]
-  },
-
-  "187": {
-    titulo: "Estafa",
-    urlOficial: "/codigo-penal/index.html#articulo=187",
-    elementos: [
-      "Conducta engañosa (ardid, maniobra o fraude)",
-      "Error en la víctima provocado por el engaño",
-      "Disposición patrimonial de la víctima perjudicial para su patrimonio",
-      "Perjuicio patrimonial y ánimo de lucro del autor"
-    ],
-    diligencias: [
-      "Denuncia y declaración de la víctima",
-      "Documentos, contratos, comprobantes de transferencias o mensajes",
-      "Informe bancario o financiero de movimientos",
-      "Informe de cámaras o rastreo de comunicaciones",
-      "Identificación de testigos que presenciaron el engaño"
-    ]
-  },
-
-  "112": {
-    titulo: "Lesión",
-    urlOficial: "/codigo-penal/index.html#articulo=112",
-    elementos: [
-      "Acción u omisión que cause daño a la salud o integridad corporal",
-      "Dolo o culpa (según el inciso)",
-      "Nexo causal entre la conducta y la lesión",
-      "Grado de afectación o tiempo de curación (si corresponde)"
-    ],
-    diligencias: [
-      "Certificado médico forense",
-      "Declaración de la víctima y testigos",
-      "Informe de atención médica o historia clínica",
-      "Inspección ocular del lugar"
-    ]
-  },
-
-  "120": {
-    titulo: "Amenaza",
-    urlOficial: "/codigo-penal/index.html#articulo=120",
-    elementos: [
-      "Anuncio de un mal a la víctima o a terceros",
-      "Idoneidad y seriedad de la amenaza",
-      "Intención de causar temor o intimidación",
-      "Conocimiento de la víctima sobre la amenaza"
-    ],
-    diligencias: [
-      "Declaración de la víctima",
-      "Capturas de mensajes, audios o testigos de la amenaza",
-      "Denuncias previas o historial de conflicto",
-      "Informe psicológico si afectó la tranquilidad de la víctima"
-    ]
-  },
-
-  "107": {
-    titulo: "Homicidio culposo",
-    urlOficial: "/codigo-penal/index.html#articulo=107",
-    elementos: [
-      "Acción u omisión negligente, imprudente o imperita",
-      "Producción del resultado muerte",
-      "Nexo causal entre la conducta culposa y la muerte",
-      "Previsibilidad del resultado (deber objetivo de cuidado)"
-    ],
-    diligencias: [
-      "Acta de intervención policial / inspección del lugar",
-      "Informe de pericia accidentológica (en casos de tránsito)",
-      "Protocolo de autopsia",
-      "Declaración de testigos presenciales",
-      "Informe de antecedentes de tránsito o licencia del imputado"
-    ]
-  },
-
-  "135": {
-    titulo: "Abuso sexual en niños",
-    urlOficial: "/codigo-penal/index.html#articulo=135",
-    elementos: [
-      "Menor de 14 años (o edad según tipo)",
-      "Conducta sexualizada del autor",
-      "Ánimo de satisfacción sexual",
-      "Ausencia de consentimiento válido por minoría de edad"
-    ],
-    diligencias: [
-      "Denuncia y declaración de la madre/padre/tutor",
-      "Cámara Gessell (prueba anticipada)",
-      "Informe psicológico y médico forense",
-      "Informe de la CODENI o Defensoría de la Niñez",
-      "Inspección ocular y pericias si corresponde"
-    ]
-  },
-
-  "168": {
-    titulo: "Robo",
-    urlOficial: "/codigo-penal/index.html#articulo=168",
-    elementos: [
-      "Sustracción de cosa mueble ajena",
-      "Empleo de fuerza o violencia en las personas o cosas",
-      "Ánimo de apropiación"
-    ],
-    diligencias: [
-      "Declaración de la víctima y testigos",
-      "Certificado médico si hubo violencia física",
-      "Inspección ocular y acta de secuestro de evidencias",
-      "Imágenes de cámaras de seguridad",
-      "Informe de valoración de bienes"
-    ]
-  }
-};
   "105": {
     "titulo": "Homicidio doloso",
     "urlOficial": "/codigo-penal/index.html#articulo=105",
@@ -497,7 +315,8 @@ window.CP_SUGERENCIAS = {
       "Denuncias previas o historial de conflicto",
       "Informe psicológico si afectó la tranquilidad de la víctima"
     ]
-  }
+  },
+
   "121": {
     "titulo": "Coacción grave",
     "urlOficial": "/codigo-penal/index.html#articulo=121",
@@ -905,7 +724,8 @@ window.CP_SUGERENCIAS = {
       "Facturas o documentos de propiedad de los bienes sustraídos",
       "Informe pericial de valoración de los bienes"
     ]
-  }
+  },
+
   "162": {
     "titulo": "Hurto agravado",
     "urlOficial": "/codigo-penal/index.html#articulo=162",
@@ -928,7 +748,7 @@ window.CP_SUGERENCIAS = {
     "elementos": [
       "Sustracción de una o más cabezas de ganado menor o mayor",
       "Ánimo de apropiación",
-      "El ganado se encontraba en un establecimiento rural, granja, quinta, casa o campo abierto[reference:2]"
+      "El ganado se encontraba en un establecimiento rural, granja, quinta, casa o campo abierto"
     ],
     "diligencias": [
       "Denuncia del propietario o encargado del ganado",
@@ -944,7 +764,7 @@ window.CP_SUGERENCIAS = {
     "urlOficial": "/codigo-penal/index.html#articulo=164",
     "elementos": [
       "Sustracción de una cosa mueble ajena con ánimo de apropiación",
-      "Concurrencia de una circunstancia especialmente grave: que el objeto sea un arma de fuego o explosivo; que el autor o partícipe porte un arma; que se utilice un instrumento para vencer la resistencia; o que se actúe como miembro de una banda organizada para robos y hurtos[reference:3]"
+      "Concurrencia de una circunstancia especialmente grave: que el objeto sea un arma de fuego o explosivo; que el autor o partícipe porte un arma; que se utilice un instrumento para vencer la resistencia; o que se actúe como miembro de una banda organizada para robos y hurtos"
     ],
     "diligencias": [
       "Denuncia y declaración de la víctima",
@@ -959,9 +779,9 @@ window.CP_SUGERENCIAS = {
     "titulo": "Hurto agravado en banda",
     "urlOficial": "/codigo-penal/index.html#articulo=165",
     "elementos": [
-      "Sustracción de una cosa mueble ajena bajo las presupuestos de los artículos 162, 163 o de los numerales 1 al 3 del artículo 164",
+      "Sustracción de una cosa mueble ajena bajo los presupuestos de los artículos 162, 163 o de los numerales 1 al 3 del artículo 164",
       "El autor actúa como miembro de una banda formada para la realización continuada de robos y hurtos",
-      "Con la intervención de otro miembro de la misma banda[reference:4]"
+      "Con la intervención de otro miembro de la misma banda"
     ],
     "diligencias": [
       "Denuncia y declaración de la víctima",
@@ -977,7 +797,7 @@ window.CP_SUGERENCIAS = {
     "urlOficial": "/codigo-penal/index.html#articulo=166",
     "elementos": [
       "Sustracción de una cosa mueble ajena con ánimo de apropiación",
-      "Empleo de fuerza contra una persona o amenaza con peligro presente para la vida o la integridad física[reference:5]"
+      "Empleo de fuerza contra una persona o amenaza con peligro presente para la vida o la integridad física"
     ],
     "diligencias": [
       "Denuncia y declaración de la víctima",
@@ -993,7 +813,7 @@ window.CP_SUGERENCIAS = {
     "titulo": "Robo agravado",
     "urlOficial": "/codigo-penal/index.html#articulo=167",
     "elementos": [
-      "Robo (fuerza o amenaza) con concurrencia de circunstancias agravantes: portar arma de fuego; portar arma o instrumento para vencer la resistencia; exponer a un tercero a peligro de muerte o lesión grave; o actuar como miembro de una banda[reference:6]"
+      "Robo (fuerza o amenaza) con concurrencia de circunstancias agravantes: portar arma de fuego; portar arma o instrumento para vencer la resistencia; exponer a un tercero a peligro de muerte o lesión grave; o actuar como miembro de una banda"
     ],
     "diligencias": [
       "Las mismas del robo (Art. 166)",
@@ -1011,7 +831,7 @@ window.CP_SUGERENCIAS = {
       "Robo (fuerza o amenaza)",
       "Resultado de muerte o lesión grave (Art. 112) de la víctima o de un tercero",
       "Nexo causal entre el robo y el resultado",
-      "Dolo (al menos respecto del robo)"[reference:7]"
+      "Dolo (al menos respecto del robo)"
     ],
     "diligencias": [
       "Las mismas del robo (Art. 166)",
@@ -1148,7 +968,6 @@ window.CP_SUGERENCIAS = {
     "urlOficial": "/codigo-penal/index.html#articulo=177",
     "elementos": [
       "Destrucción total o parcial de edificios, buques, canales, puentes, vías de transporte o medios técnicos de valor considerable",
-      "Dolo o culpa",
       "Dolo o culpa"
     ],
     "diligencias": [
@@ -1225,7 +1044,7 @@ window.CP_SUGERENCIAS = {
     "elementos": [
       "Remoción, destrucción o inutilización de parte del patrimonio del deudor",
       "Con el consentimiento del deudor o en su favor",
-      "Conocimiento de la inminente cesación de pagos o en convocatoria de acreedores[reference:8]"
+      "Conocimiento de la inminente cesación de pagos o en convocatoria de acreedores"
     ],
     "diligencias": [
       "Informe contable o financiero de la situación patrimonial del deudor",
@@ -1273,7 +1092,7 @@ window.CP_SUGERENCIAS = {
     "elementos": [
       "Conducta de constreñir a otro a disponer de su patrimonio o del de un tercero",
       "Empleo de fuerza o amenaza considerable",
-      "Intención de obtener para sí o para un tercero un beneficio patrimonial indebido[reference:9]"
+      "Intención de obtener para sí o para un tercero un beneficio patrimonial indebido"
     ],
     "diligencias": [
       "Denuncia y declaración de la víctima",
@@ -1289,7 +1108,7 @@ window.CP_SUGERENCIAS = {
     "elementos": [
       "Extorsión (Art. 185)",
       "Empleo de fuerza contra una persona o amenaza con peligro presente para su vida o integridad física",
-      "Se aplica la pena prevista para el robo (arts. 166 y 167)[reference:10]"
+      "Se aplica la pena prevista para el robo (arts. 166 y 167)"
     ],
     "diligencias": [
       "Las mismas de la extorsión (Art. 185)",
@@ -1305,7 +1124,7 @@ window.CP_SUGERENCIAS = {
       "Conducta engañosa (declaración falsa sobre un hecho)",
       "Error en la víctima provocado por el engaño",
       "Disposición patrimonial de la víctima perjudicial para su patrimonio",
-      "Perjuicio patrimonial y ánimo de lucro del autor[reference:11]"
+      "Perjuicio patrimonial y ánimo de lucro del autor"
     ],
     "diligencias": [
       "Denuncia y declaración de la víctima",
@@ -1322,7 +1141,7 @@ window.CP_SUGERENCIAS = {
     "elementos": [
       "Influir sobre el resultado de un procesamiento de datos mediante programación incorrecta, uso de datos falsos, uso indebido de datos u otra maniobra no autorizada",
       "Causar un perjuicio patrimonial a otro",
-      "Intención de obtener un beneficio patrimonial indebido[reference:12]"
+      "Intención de obtener un beneficio patrimonial indebido"
     ],
     "diligencias": [
       "Denuncia y declaración de la víctima",
@@ -1338,7 +1157,7 @@ window.CP_SUGERENCIAS = {
     "elementos": [
       "Aprovechamiento clandestino de un servicio (aparato automático, red de telecomunicaciones, medio de transporte, evento o instalación)",
       "Intención de evitar el pago de la prestación",
-      "Dolo[reference:13]"
+      "Dolo"
     ],
     "diligencias": [
       "Informe técnico de la empresa o entidad afectada",
@@ -1354,7 +1173,7 @@ window.CP_SUGERENCIAS = {
     "elementos": [
       "Causar un siniestro en un bien asegurado",
       "Intención de obtener para sí o para otro la indemnización del seguro",
-      "Dolo[reference:14]"
+      "Dolo"
     ],
     "diligencias": [
       "Denuncia de la aseguradora",
@@ -1514,7 +1333,8 @@ window.CP_SUGERENCIAS = {
       "Análisis de flujos de dinero y de la evidencia documental",
       "Testimonial de testigos y de peritos"
     ]
-  }
+  },
+
   "201": {
     "titulo": "Ingreso de sustancias nocivas en el territorio nacional",
     "urlOficial": "/codigo-penal/index.html#articulo=201",
@@ -2018,7 +1838,7 @@ window.CP_SUGERENCIAS = {
       "Testimonial de testigos",
       "Informe psicológico de los involucrados"
     ],
-    "nota": "Artículo anulado por Resolución de la Sala Constitucional Nº 11/2020, según la fuente consultada[reference:3]. Verificar vigencia en el catálogo oficial."
+    "nota": "Artículo anulado por Resolución de la Sala Constitucional Nº 11/2020. Verificar vigencia en el catálogo oficial."
   },
 
   "231": {
@@ -2496,3 +2316,4 @@ window.CP_SUGERENCIAS = {
       "Análisis de la evidencia documental"
     ]
   }
+};
