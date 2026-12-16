@@ -5678,18 +5678,27 @@ function renderizarSugerenciasSeleccionActual() {
     panel.innerHTML = `
         ${htmlBloque}
         <div class="cp-sugerencias-acciones">
-            <button type="button" class="btn btn-sm btn-success" onclick="enviarDiligenciasSugeridasDesdePanel()">
+            <button type="button" class="btn btn-sm btn-success" onclick="enviarDiligenciasSugeridasDesdePanel('${hechoId.replace(/'/g, "\\'")}')">
                 <i class="fas fa-tasks"></i> Enviar diligencias sugeridas a Tab 7
             </button>
         </div>
     `;
 }
-
-function enviarDiligenciasSugeridasDesdePanel() {
-    const hechoId = document.getElementById('hecho-selector')?.value || '';
+function enviarDiligenciasSugeridasDesdePanel(hechoIdParam) {
+    // Usar el hechoId que viene del botón; si no, el del selector; si no, error visible
+    const hechoId = hechoIdParam
+        || document.getElementById('hecho-selector')?.value
+        || '';
+    if (!hechoId) {
+        alert('No se pudo identificar el hecho punible seleccionado. Volvé a seleccionarlo y probá de nuevo.');
+        return;
+    }
     const config = CONFIG.hechos[hechoId];
     const sug = _buscarSugerencia(hechoId, config);
-    if (!sug) return;
+    if (!sug) {
+        alert('No se encontró la guía de sugerencias para el artículo seleccionado (hechoId: ' + hechoId + ').');
+        return;
+    }
     const incisosMarcados = Array.from(document.querySelectorAll('.inciso-check:checked')).map(el => el.value);
     const diligencias = _recolectarDiligenciasSugeridas(sug, incisosMarcados);
     enviarDiligenciasSugeridasATab7(diligencias, sug.titulo || hechoId);
